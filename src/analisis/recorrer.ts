@@ -89,7 +89,7 @@ export const esFuncion = (n: Nodo): n is Extract<Expr, { k: 'funcion' }> => n.k 
 
 /** La llamada `algo:Connect(fn)` cuyo callback es esta función, si lo es. */
 export function conexionDeCallback(fn: Nodo, padre: Nodo | undefined): Extract<Expr, { k: 'metodo' }> | null {
-  if (!padre || padre.k !== 'metodo' || !/^(Connect|Once|ConnectParallel)$/.test(padre.nombre)) return null;
+  if (!padre || padre.k !== 'metodo' || !/^(Connect|connect|Once|ConnectParallel)$/.test(padre.nombre)) return null;
   return padre.args.includes(fn as Expr) ? padre : null;
 }
 

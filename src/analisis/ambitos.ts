@@ -17,6 +17,9 @@ export const GLOBALES_ROBLOX = new Set([
   'FloatCurveKey', 'RotationCurveKey', 'Content', 'Secret', 'vector',
 ]);
 
+/** Globales que de verdad duele tapar (las bibliotecas y objetos principales). */
+const TAPAR_IMPORTA = new Set(['table', 'string', 'math', 'task', 'game', 'workspace', 'script', 'Instance', 'Vector3', 'CFrame', 'Enum', 'print', 'pairs', 'ipairs', 'type', 'typeof', 'require', 'tostring', 'tonumber']);
+
 export interface Declaracion extends Pos {
   nombre: string;
   tipo: 'local' | 'parametro' | 'funcion' | 'for';
@@ -47,7 +50,7 @@ export function analizarAmbitos(programa: Bloque): Ambitos {
     const d: Declaracion = { ...p, nombre: p.nombre, tipo, lecturas: 0 };
     pila[pila.length - 1].set(p.nombre, d);
     res.declaraciones.push(d);
-    if (GLOBALES_ROBLOX.has(p.nombre) && tipo !== 'parametro') res.sombras.push(d);
+    if (TAPAR_IMPORTA.has(p.nombre) && tipo !== 'parametro') res.sombras.push(d);
     return d;
   };
   const buscar = (nombre: string): Declaracion | undefined => {
