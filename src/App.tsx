@@ -1,9 +1,22 @@
+import { useState } from 'react';
+import { Analizador } from './components/Analizador';
+import { EJEMPLOS } from './ejemplos';
+
 export function App() {
+  const [codigo, setCodigo] = useState(EJEMPLOS[0].codigo);
+
   return (
-    <main className="page">
-      <p className="eyebrow">Roblox · Luau</p>
-      <h1>Encuentra los problemas de tu script antes que tus jugadores.</h1>
-      <p className="lead">Pega tu código y Lupa te dice qué está mal, por qué importa y cómo arreglarlo. En construcción.</p>
-    </main>
+    <div className="shell">
+      <header className="topbar">
+        <a className="brand" href="./">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="24" height="24" />
+          <span>Lupa</span>
+        </a>
+        <span className="muted small tagline">Analizador de código Luau para Roblox</span>
+      </header>
+      <main className="principal">
+        <Analizador codigo={codigo} onCodigo={setCodigo} />
+      </main>
+    </div>
   );
 }

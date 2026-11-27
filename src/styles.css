@@ -23,6 +23,10 @@
   --radius: 14px;
   --font: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --codigo-palabra: #8a2bb5;
+  --codigo-texto: #1d7a43;
+  --codigo-numero: #b4530a;
+  --codigo-funcion: #2443ad;
   color-scheme: light;
 }
 
@@ -48,6 +52,10 @@
     --sugerencia-soft: rgb(122 167 255 / 0.14);
     --good: #4ade80;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.55);
+    --codigo-palabra: #d79bff;
+    --codigo-texto: #7fd8a0;
+    --codigo-numero: #ffb870;
+    --codigo-funcion: #8fb0ff;
     color-scheme: dark;
   }
 }
@@ -81,32 +89,346 @@ select {
   outline-offset: 2px;
 }
 
-.page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 56px 20px;
+.muted {
+  color: var(--muted);
 }
 
-.eyebrow {
-  margin: 0 0 10px;
+.small {
   font-size: 13px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 max(20px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--surface-2);
+}
+
+.btn-sm {
+  height: 30px;
+  font-size: 13px;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+/* --- Analizador ---------------------------------------------------------------------------- */
+
+.principal {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+.analizador {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.panel-editor {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ejemplos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ejemplos select {
+  min-width: 0;
+  max-width: 260px;
+  padding: 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.editor {
+  height: calc(100vh - 150px);
+  min-height: 420px;
+}
+
+.editor .cm-editor {
+  height: 100%;
+}
+
+.panel-resultados {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filtro {
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.filtro.activo {
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--accent-ink);
 }
 
-h1 {
-  margin: 0 0 14px;
-  font-size: clamp(30px, 5vw, 44px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
 }
 
-.lead {
+.cuenta b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cuenta-error b {
+  color: var(--error);
+}
+
+.cuenta-aviso b {
+  color: var(--aviso);
+}
+
+.cuenta-sugerencia b {
+  color: var(--sugerencia);
+}
+
+.hallazgos {
+  display: grid;
+  gap: 8px;
   margin: 0;
-  max-width: 640px;
-  font-size: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.hallazgo {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.hallazgo-error {
+  border-color: color-mix(in srgb, var(--error) 45%, var(--line));
+}
+
+.hallazgo-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hallazgo-titulo {
+  font-weight: 600;
+}
+
+.hallazgo-linea {
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+.sev {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.sev-error {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.sev-aviso {
+  background: var(--aviso-soft);
+  color: var(--aviso);
+}
+
+.sev-sugerencia {
+  background: var(--sugerencia-soft);
+  color: var(--sugerencia);
+}
+
+.hallazgo-mensaje {
+  margin: 6px 0 0;
   color: var(--ink-2);
+}
+
+.hallazgo details {
+  margin-top: 8px;
+}
+
+.hallazgo summary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.hallazgo details p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.antes-despues {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.etiqueta-mal,
+.etiqueta-bien {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.etiqueta-mal {
+  color: var(--error);
+}
+
+.etiqueta-bien {
+  color: var(--good);
+}
+
+.ejemplo-codigo {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font: 12.5px/1.5 var(--mono);
+  tab-size: 4;
+}
+
+.sintaxis,
+.limpio,
+.vacio {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.sintaxis {
+  border-color: var(--error);
+}
+
+.sintaxis strong {
+  color: var(--error);
+}
+
+.sintaxis p,
+.limpio p {
+  margin: 6px 0 10px;
+}
+
+.limpio strong {
+  font-size: 18px;
+  color: var(--good);
+}
+
+@media (max-width: 900px) {
+  .analizador,
+  .antes-despues {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel-editor {
+    position: static;
+  }
+
+  .editor {
+    height: 50vh;
+    min-height: 320px;
+  }
+
+  .ejemplos > span {
+    display: none;
+  }
+
+  .tagline {
+    display: none;
+  }
 }
