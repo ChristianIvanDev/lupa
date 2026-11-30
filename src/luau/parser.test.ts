@@ -29,6 +29,8 @@ function str(e: Expr): string {
       return `${str(e.objeto)}:${e.nombre}(${e.args.map(str).join(', ')})`;
     case 'cadena':
       return JSON.stringify(e.valor);
+    case 'conversion':
+      return `(${str(e.expr)} :: T)`;
     default:
       return e.k;
   }
@@ -43,6 +45,13 @@ describe('expresiones', () => {
     expect(str(valor('not a == b'))).toBe('((not a) == b)');
     expect(str(valor('a or b and c'))).toBe('(a or (b and c))');
     expect(str(valor('a // b % c'))).toBe('((a // b) % c)');
+  });
+
+  it('«::» se une más fuerte que los operadores binarios', () => {
+    expect(str(valor('x :: number or 0.6'))).toBe('((x :: T) or 0.6)');
+    expect(str(valor('a + b :: number'))).toBe('(a + (b :: T))');
+    expect(str(valor('p:GetAttribute("Espera") :: number and f(x)'))).toBe('((p:GetAttribute("Espera") :: T) and f(x))');
+    expect(() => analizar('task.delay(p:GetAttribute("Espera") :: number or 0.6, fn)')).not.toThrow();
   });
 
   it('llamadas, métodos, miembros e índices', () => {

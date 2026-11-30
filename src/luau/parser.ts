@@ -294,7 +294,14 @@ class Parser {
     if (this.es('not') || this.es('-') || this.es('#')) {
       const op = this.tomar().valor;
       izq = this.cerrar({ k: 'unaria', op, expr: this.expr(UNARIO), ...this.pos(tok) });
-    } else izq = this.simple();
+    } else {
+      izq = this.simple();
+      // «::» se une al operando, más fuerte que cualquier operador binario: x :: number or 0 = (x :: number) or 0.
+      while (this.acepta('::')) {
+        this.tipo();
+        izq = this.cerrar({ k: 'conversion', expr: izq, ...this.pos(tok) });
+      }
+    }
     for (;;) {
       const op = this.actual.valor;
       const prec = (this.actual.tipo === 'simbolo' || this.actual.tipo === 'palabra') && BINARIOS[op];
@@ -302,10 +309,6 @@ class Parser {
       this.tomar();
       const der = this.expr(prec[1]);
       izq = this.cerrar({ k: 'binaria', op, izq, der, ...this.pos(tok) });
-    }
-    if (this.acepta('::')) {
-      this.tipo();
-      izq = this.cerrar({ k: 'conversion', expr: izq, ...this.pos(tok) });
     }
     return izq;
   }
