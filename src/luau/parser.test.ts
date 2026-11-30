@@ -71,6 +71,10 @@ describe('expresiones', () => {
     expect(f.k === 'funcion' && [f.params.map((p) => p.nombre), f.vararg]).toEqual([['a', 'b'], true]);
     expect(valor('if x then 1 elseif y then 2 else 3').k).toBe('si');
     expect(valor('`Hola {n}`')).toMatchObject({ k: 'cadena', interpolada: true });
+    const c = valor('`Hola {n}, tienes {f(x) + 1}\\{no}`');
+    expect(c.k === 'cadena' && c.partes?.map(str)).toEqual(['n', '(f(x) + 1)']);
+    const multilinea = analizar('local s = `a\n  {nombre}`').cuerpo.sentencias[0];
+    expect(multilinea.k === 'local' && multilinea.valores[0].k === 'cadena' && multilinea.valores[0].partes?.[0]).toMatchObject({ linea: 2, col: 4 });
   });
 });
 

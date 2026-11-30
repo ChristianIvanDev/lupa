@@ -80,6 +80,8 @@ export function analizarAmbitos(programa: Bloque): Ambitos {
           for (const p of e.params) if (p.nombre !== 'self') declarar(p, 'parametro');
           bloque(e.cuerpo, false);
         });
+      case 'cadena':
+        return e.partes?.forEach(expr);
       case 'miembro':
         return expr(e.objeto);
       case 'indice':

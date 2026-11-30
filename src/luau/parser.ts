@@ -322,7 +322,7 @@ class Parser {
     }
     if (tok.tipo === 'cadena' || tok.tipo === 'interpolada') {
       this.tomar();
-      return { k: 'cadena', valor: tok.valor, interpolada: tok.tipo === 'interpolada', ...p };
+      return this.cadena(tok);
     }
     if (tok.tipo === 'palabra') {
       if (tok.valor === 'nil' || tok.valor === 'true' || tok.valor === 'false') {
@@ -402,7 +402,7 @@ class Parser {
     const tok = this.actual;
     if (tok.tipo === 'cadena' || tok.tipo === 'interpolada') {
       this.tomar();
-      return [{ k: 'cadena', valor: tok.valor, interpolada: tok.tipo === 'interpolada', ...this.pos(tok) }];
+      return [this.cadena(tok)];
     }
     if (this.es('{')) return [this.tabla()];
     this.espera('(', 'para los argumentos');
@@ -446,6 +446,11 @@ class Parser {
     }
   }
 
+  private cadena(tok: Token): Expr {
+    if (tok.tipo !== 'interpolada') return { k: 'cadena', valor: tok.valor, ...this.pos(tok) };
+    return { k: 'cadena', valor: tok.valor, interpolada: true, partes: partesInterpoladas(tok), ...this.pos(tok) };
+  }
+
   /** Lee un tipo: number, string?, {x: number}, (a: T) -> U, A | B, typeof(x), Modulo.Tipo<T>… */
   tipo(permitirLista = false) {
     const uno = () => {
@@ -470,5 +475,66 @@ class Parser {
     uno();
     while (this.acepta('|') || this.acepta('&')) uno();
     if (permitirLista) while (this.acepta(',')) uno();
+  }
+}
+
+/**
+ * Las expresiones entre llaves de un texto con ` (`Récord {record}`), ya analizadas y con su
+ * posición real en el archivo, para que cuenten como usos de las variables.
+ */
+function partesInterpoladas(tok: Token): Expr[] {
+  const texto = tok.valor;
+  const partes: Expr[] = [];
+  for (let i = 0; i < texto.length; i++) {
+    if (texto[i] === '\\') {
+      i++;
+      continue;
+    }
+    if (texto[i] !== '{') continue;
+    // Busca la llave que cierra, saltando tablas anidadas y textos entre comillas.
+    let nivel = 1;
+    let j = i + 1;
+    for (; j < texto.length && nivel > 0; j++) {
+      const c = texto[j];
+      if (c === '{') nivel++;
+      else if (c === '}') nivel--;
+      else if (c === '"' || c === "'") for (j++; j < texto.length && texto[j] !== c; j++) if (texto[j] === '\\') j++;
+    }
+    if (nivel > 0) throw new ErrorLuau('Una llave «{» dentro de un texto con ` nunca se cierra.', tok.linea, tok.col);
+    partes.push(exprEn(tok, i + 1, j - 1));
+    i = j - 1;
+  }
+  return partes;
+}
+
+/** Analiza `tok.valor[desde, hasta)` como una expresión, con las posiciones del archivo original. */
+function exprEn(tok: Token, desde: number, hasta: number): Expr {
+  // Línea y columna donde empieza el trozo (el texto empieza justo después de la `).
+  let linea = tok.linea;
+  let col = tok.col + 1;
+  for (let k = 0; k < desde; k++) {
+    if (tok.valor[k] === '\n') {
+      linea++;
+      col = 1;
+    } else col++;
+  }
+  const base = tok.inicio + 1 + desde;
+  const mover = <T extends { linea: number; col: number }>(x: T): T => ({
+    ...x,
+    col: x.linea === 1 ? x.col + col - 1 : x.col,
+    linea: x.linea + linea - 1,
+  });
+  try {
+    const tokens = tokenizar(tok.valor.slice(desde, hasta)).tokens.map((t) => ({ ...mover(t), inicio: t.inicio + base, final: t.final + base }));
+    const p = new Parser(tokens);
+    const e = p.expr();
+    if (p.actual.tipo !== 'fin') p.fallar(`Sobra «${p.actual.valor}» dentro de las llaves del texto.`);
+    return e;
+  } catch (err) {
+    if (err instanceof ErrorLuau && !(err as { movido?: boolean }).movido) {
+      const m = mover({ linea: err.linea, col: err.col });
+      throw Object.assign(new ErrorLuau(err.message, m.linea, m.col), { movido: true });
+    }
+    throw err;
   }
 }

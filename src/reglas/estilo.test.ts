@@ -26,6 +26,13 @@ describe('ámbitos y reglas de estilo', () => {
     expect(ids('if true then\n\tlocal dentro = 1\nend\nprint(dentro)')).toEqual(['local-sin-usar@2', 'nombre-no-definido@4']);
   });
 
+  it('las expresiones dentro de un texto con ` cuentan como uso', () => {
+    expect(ids('local record = 1\nprint(`Récord {record}`)')).toEqual([]);
+    expect(ids('local function nombreDe(id) return id end\nlocal id = 2\nprint(`Hola {nombreDe(id)} \\{literal}`)')).toEqual([]);
+    expect(ids('local a = 1\nprint(`{ {x = a} }`)')).toEqual([]);
+    expect(ids('print(`Hola {prnit}`)')).toEqual(['nombre-no-definido@1']);
+  });
+
   it('local function permite recursión', () => {
     expect(ids('local function fact(n)\n\tif n <= 1 then return 1 end\n\treturn n * fact(n - 1)\nend\nprint(fact(5))')).toEqual([]);
   });

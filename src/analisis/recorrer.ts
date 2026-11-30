@@ -3,6 +3,8 @@ import type { Bloque, Expr, Nodo, Stat } from '../luau/ast';
 /** Los nodos hijos de un nodo, en orden de lectura. */
 export function hijos(n: Nodo): Nodo[] {
   switch (n.k) {
+    case 'cadena':
+      return n.partes ?? [];
     case 'miembro':
       return [n.objeto];
     case 'indice':

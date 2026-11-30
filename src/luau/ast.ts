@@ -10,7 +10,8 @@ export interface Pos {
 export type Expr =
   | ({ k: 'nil' | 'true' | 'false' | 'vararg' } & Pos)
   | ({ k: 'numero'; valor: string } & Pos)
-  | ({ k: 'cadena'; valor: string; interpolada?: boolean } & Pos)
+  /** En los textos con ` (`Hola {nombre}`), `partes` son las expresiones entre llaves. */
+  | ({ k: 'cadena'; valor: string; interpolada?: boolean; partes?: Expr[] } & Pos)
   | ({ k: 'nombre'; nombre: string } & Pos)
   | ({ k: 'miembro'; objeto: Expr; nombre: string } & Pos)
   | ({ k: 'indice'; objeto: Expr; clave: Expr } & Pos)
