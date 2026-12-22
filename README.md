@@ -1,3 +1,5 @@
+<img src="public/favicon.svg" width="72" height="72" alt="">
+
 # Lupa
 
 **Analizador de código Luau para Roblox.** Pegas tu script y Lupa encuentra errores, problemas de rendimiento y riesgos de seguridad, y te explica en español por qué importan y cómo arreglarlos.
