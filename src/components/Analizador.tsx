@@ -80,6 +80,7 @@ export function Analizador({ codigo, onCodigo }: Props) {
           <label className="ejemplos">
             <span className="muted small">Ejemplo:</span>
             <select
+              aria-label="Ejemplo"
               value=""
               onChange={(e) => {
                 const ej = EJEMPLOS.find((x) => x.id === e.target.value);
